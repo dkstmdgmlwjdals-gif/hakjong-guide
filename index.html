@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 학종·세특 가이드 &amp; 생기부 초안 생성기</title>
+  <title>수능애 학종·세특 가이드 &amp; 세특 입력·초안 생성기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -24,11 +24,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-purple-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
-          학종
+          세특
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 학종·세특 가이드 &amp; 초안 생성기</h1>
-          <p class="text-[11px] text-slate-500">세특·창체·행특 초안 만들기 · 글자 수/바이트 실시간 계산 · 계열별 탐구 주제 가이드</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 학종·세특 입력 &amp; 초안 생성기</h1>
+          <p class="text-[11px] text-slate-500">과목별 세특 입력란 · 생기부 초안 자동 생성 · 글자 수/바이트 확인 · 계열별 탐구 주제</p>
         </div>
       </div>
 
@@ -46,78 +46,57 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- 상단 탭 전환 -->
-    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
-      <div class="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-2xs">
-        <button type="button" id="tab-draft-btn" onclick="switchMainTab('draft')" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-black bg-purple-600 text-white shadow-xs transition cursor-pointer">
-          ✍️ 초안 만들기 (세특·창체·행특)
-        </button>
-        <button type="button" id="tab-guide-btn" onclick="switchMainTab('guide')" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          📚 계열별 탐구 주제 &amp; 학종 가이드
-        </button>
-      </div>
-
-      <div class="flex items-center gap-2 text-xs">
-        <span class="px-3 py-1.5 rounded-xl bg-purple-50 text-purple-800 font-extrabold border border-purple-200">
-          생기부 명사형 종결(~함/~임) 자동 변환 지원
-        </span>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 1: 초안 만들기 화면 ==================== -->
-    <section id="view-draft" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- 왼쪽: 초안 입력창 -->
-      <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+    <!-- ==================== 1. 세특 입력란 & 초안 생성기 (항상 노출) ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 왼쪽: 세특 입력란 -->
+      <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-purple-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-black text-slate-900">1. 활동 내용 입력창</h2>
-            <p class="text-xs text-slate-500 mt-0.5">과목과 실제 활동 메모를 입력한 뒤 [✨ 초안 만들기]를 누르세요.</p>
+            <span class="px-2.5 py-0.5 rounded-lg bg-purple-600 text-white text-[11px] font-black">세특 입력란</span>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">과목별 세특 활동 입력</h2>
           </div>
-          <button type="button" onclick="fillSampleInput()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-extrabold text-slate-700 transition cursor-pointer">
+          <button type="button" onclick="fillSampleInput()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-extrabold transition cursor-pointer">
             샘플 예시 채우기
           </button>
         </div>
 
-        <!-- 항목 & 분량 선택 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">작성 영역 선택</label>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">작성 항목</label>
             <select id="draft-category" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900">
-              <option value="세특">교과 세부능력 및 특기사항 (세특)</option>
-              <option value="동아리">창의적 체험활동 - 동아리활동</option>
-              <option value="진로">창의적 체험활동 - 진로활동</option>
-              <option value="자율">창의적 체험활동 - 자율활동</option>
+              <option value="세특" selected>교과 세특 (세부능력 및 특기사항)</option>
+              <option value="동아리">창체 · 동아리활동</option>
+              <option value="진로">창체 · 진로활동</option>
+              <option value="자율">창체 · 자율활동</option>
               <option value="행특">행동특성 및 종합의견</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">목표 분량 (공백 포함 기준)</label>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">목표 분량</label>
             <select id="draft-length" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900">
-              <option value="500" selected>약 500자 (교과 세특 표준 · 1,500B)</option>
-              <option value="700">약 700자 (진로활동 표준 · 2,100B)</option>
-              <option value="350">약 350자 (간결 요약형)</option>
+              <option value="500" selected>약 500자 (세특 표준 · 1,500B)</option>
+              <option value="700">약 700자 (심화 확장 · 2,100B)</option>
+              <option value="350">약 350자 (간결 요약)</option>
             </select>
           </div>
         </div>
 
-        <!-- 희망 계열/학과 & 과목명 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">희망 계열 / 학과</label>
-            <input id="draft-major" type="text" placeholder="예: 컴퓨터공학과 / 경찰행정학과 / 간호학과" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">세특 과목명</label>
+            <input id="draft-subject" type="text" placeholder="예: 확률과 통계 / 문학 / 영어Ⅰ / 생명과학Ⅰ" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
           </div>
 
           <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">과목명 / 활동명</label>
-            <input id="draft-subject" type="text" placeholder="예: 확률과 통계 / 정치와 법 / 생명과학Ⅰ" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">희망 계열 / 학과</label>
+            <input id="draft-major" type="text" placeholder="예: 컴퓨터공학과 / 경찰행정학과 / 경영학과" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
           </div>
         </div>
 
-        <!-- 강조 평가 역량 -->
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">강조할 핵심 역량</label>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">강조 역량</label>
           <div class="grid grid-cols-3 gap-2">
             <button type="button" id="comp-acad" onclick="setCompetency('학업역량')" class="py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white cursor-pointer">학업역량 중심</button>
             <button type="button" id="comp-career" onclick="setCompetency('진로역량')" class="py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">진로역량 중심</button>
@@ -125,41 +104,38 @@
           </div>
         </div>
 
-        <!-- 탐구 주제 / 핵심 키워드 -->
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">탐구 주제 또는 수업 핵심 단원</label>
-          <input id="draft-topic" type="text" placeholder="예: 조건부확률을 활용한 범죄 발생률 통계 분석 및 예방 모델 탐구" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">세특 탐구 주제 / 단원명</label>
+          <input id="draft-topic" type="text" placeholder="예: 조건부확률과 표본 통계 분석을 통한 치안 데이터 해석" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
         </div>
 
-        <!-- 학생 실제 활동 내용 입력 -->
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">학생 활동 내용 메모 (수행평가·독서·발표·느낀점)</label>
-          <textarea id="draft-activity" rows="4" placeholder="학생이 수업 중 질문한 내용, 자료 조사 방법, 보고서 작성 과정, 깨달은 점이나 심화 확장 내용을 자유롭게 적어주세요." class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none p-3.5 text-xs sm:text-sm text-slate-900 leading-relaxed"></textarea>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">세특 입력란 (수업·수행평가·탐구·발표 활동 메모)</label>
+          <textarea id="draft-activity" rows="4" placeholder="이곳에 학생의 세특 활동 내용(탐구 과정, 수업 참여, 보고서/발표 내용, 깨달은 점)을 직접 입력하세요." class="w-full rounded-2xl border-2 border-purple-100 focus:border-purple-600 focus:outline-none p-3.5 text-xs sm:text-sm text-slate-900 leading-relaxed"></textarea>
         </div>
 
-        <!-- 후속 탐구 / 성장 포인트 -->
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-1">후속 탐구 및 성장 포인트 (선택)</label>
-          <input id="draft-growth" type="text" placeholder="예: 관련 도서를 추가 탐독하고 통계 오류의 한계를 보완하는 후속 보고서를 작성함" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">후속 탐구 / 성장 포인트 (선택)</label>
+          <input id="draft-growth" type="text" placeholder="예: 관련 도서를 읽고 한계점을 보완하는 심화 탐구 보고서를 제출함" class="w-full rounded-2xl border border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
         </div>
 
         <div class="flex gap-2.5 pt-2">
           <button type="button" onclick="resetDraftForm()" class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold transition cursor-pointer">
-            입력 초기화
+            입력 지우기
           </button>
           <button type="button" onclick="generateDraft()" class="flex-1 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-black shadow-md transition cursor-pointer">
-            ✨ 생기부 초안 만들기
+            ✨ 세특 초안 만들기
           </button>
         </div>
       </div>
 
-      <!-- 오른쪽: 생성된 초안 결과 및 수정/복사창 -->
+      <!-- 오른쪽: 생성된 세특 초안 결과 & 보관함 -->
       <div class="lg:col-span-6 space-y-4">
-        <div class="bg-white rounded-3xl border-2 border-purple-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span class="px-2.5 py-0.5 rounded-lg bg-purple-50 text-purple-700 text-[11px] font-extrabold">자동 생성 결과 · 직접 수정 가능</span>
-              <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">2. 완성된 생기부 초안</h2>
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">명사형(~함/~임) 자동 정리 · 직접 수정 가능</span>
+              <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">완성된 세특 초안</h2>
             </div>
             <div class="text-right">
               <p id="char-count-label" class="text-xs font-black text-purple-700 tabular-nums">공백 포함 0자 / 0 Bytes</p>
@@ -167,52 +143,49 @@
             </div>
           </div>
 
-          <textarea id="draft-output" oninput="updateCharCounter()" rows="12" placeholder="왼쪽 입력창에 내용을 넣고 [✨ 생기부 초안 만들기] 버튼을 누르면 이곳에 생기부 기재용 초안이 생성됩니다. 생성 후 문장을 직접 수정할 수도 있습니다." class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-purple-600 focus:outline-none p-4 text-sm text-slate-900 leading-relaxed"></textarea>
+          <textarea id="draft-output" oninput="updateCharCounter()" rows="12" placeholder="왼쪽 세특 입력란에 내용을 입력하고 [✨ 세특 초안 만들기]를 누르면 이곳에 초안이 생성됩니다." class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-purple-600 focus:outline-none p-4 text-sm text-slate-900 leading-relaxed"></textarea>
 
-          <!-- 다듬기 보조 버튼 -->
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <span class="text-[11px] font-bold text-slate-400">빠른 다듬기:</span>
-            <button type="button" onclick="appendEndingPolish('academic')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-bold text-slate-700 cursor-pointer">+ 학업 깊이 문장 보강</button>
-            <button type="button" onclick="appendEndingPolish('career')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-bold text-slate-700 cursor-pointer">+ 전공 연계 문장 보강</button>
+            <button type="button" onclick="appendEndingPolish('academic')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-bold text-slate-700 cursor-pointer">+ 학업역량 문장 추가</button>
+            <button type="button" onclick="appendEndingPolish('career')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-bold text-slate-700 cursor-pointer">+ 전공 연계 문장 추가</button>
             <button type="button" onclick="saveDraftToHistory()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold cursor-pointer">★ 보관함에 저장</button>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 no-print">
             <button type="button" onclick="copyDraftOutput()" class="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition cursor-pointer">
-              📋 초안 전체 복사
+              📋 초안 복사
             </button>
             <button type="button" onclick="window.print()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-extrabold transition cursor-pointer">
-              🖨️ 인쇄 / PDF 저장
+              🖨️ 인쇄 / PDF
             </button>
           </div>
         </div>
 
-        <!-- 저장된 초안 보관함 -->
         <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-3 no-print">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-black text-slate-900">📂 임시 초안 보관함 (<span id="saved-draft-count">0</span>건)</h3>
+            <h3 class="text-sm font-black text-slate-900">📂 저장된 초안 보관함 (<span id="saved-draft-count">0</span>건)</h3>
             <button type="button" onclick="clearSavedDrafts()" class="text-[11px] text-slate-400 hover:text-rose-600 underline cursor-pointer">전체 비우기</button>
           </div>
           <div id="saved-draft-list" class="space-y-2 text-xs text-slate-500">
-            저장된 초안이 없습니다. 생성 후 [★ 보관함에 저장]을 누르면 과목별로 모아볼 수 있습니다.
+            저장된 초안이 없습니다. 생성 후 [★ 보관함에 저장]을 눌러 모아보세요.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: 계열별 탐구 주제 & 학종 가이드 ==================== -->
-    <section id="view-guide" class="hidden space-y-5">
+    <!-- ==================== 2. 계열별 추천 탐구 주제 가이드 (항상 하단에 함께 노출) ==================== -->
+    <section class="space-y-4 no-print">
       <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-black text-slate-900">계열별 추천 탐구 주제 &amp; 세특 설계 가이드</h2>
-          <p class="text-xs text-slate-500 mt-0.5">카드의 [이 주제로 초안 입력창 채우기]를 누르면 초안 만들기 탭으로 바로 연결됩니다.</p>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">계열별 추천 탐구 주제 가이드</h2>
+          <p class="text-xs text-slate-500 mt-0.5">주제 카드의 [위 세특 입력란에 넣기]를 누르면 위 입력란이 자동으로 채워집니다.</p>
         </div>
         <select id="guide-field-filter" onchange="renderGuideCards()" class="rounded-2xl border border-slate-200 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-slate-800">
           <option value="all">전체 계열 보기</option>
           <option value="공학·IT">공학 · SW · AI</option>
           <option value="의약·보건">의약 · 간호 · 생명</option>
-          <option value="인문·상경">인문 · 경영 · 경제</option>
           <option value="법·경찰·행정">법학 · 경찰 · 행정</option>
+          <option value="인문·상경">인문 · 경영 · 경제</option>
           <option value="자연·환경">자연과학 · 에너지</option>
         </select>
       </div>
@@ -222,7 +195,7 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 no-print">
-    수능애 학종·세특 가이드 &amp; 생기부 초안 생성기 · 실제 학생 활동 사실을 바탕으로 선생님 검토 후 활용하세요.
+    수능애 학종·세특 가이드 &amp; 세특 입력·초안 생성기 · 실제 학생 활동 사실을 바탕으로 검토 후 활용하세요.
   </footer>
 
   <script>
@@ -230,33 +203,13 @@
     var savedDrafts = [];
 
     var GUIDE_TOPICS = [
-      { field: '공학·IT', major: '컴퓨터공학·AI학과', subject: '미적분 / 정보', topic: '경사하강법의 미분 원리를 활용한 AI 손실함수 최적화 과정 탐구', activity: '인공지능 모델 학습 시 오차를 줄이는 경사하강법의 수학적 원리를 미분의 도함수 개념과 연결해 분석하고, 파이썬으로 간단한 2차 함수 최솟값 탐색 실험을 수행함.', growth: '학습률(Learning Rate) 변화에 따른 수렴 속도 차이를 비교 보고서로 정리함.' },
+      { field: '공학·IT', major: '컴퓨터공학·AI학과', subject: '미적분 / 정보', topic: '경사하강법의 미분 원리를 활용한 AI 손실함수 최적화 과정 탐구', activity: '인공지능 모델 학습 시 오차를 줄이는 경사하강법의 수학적 원리를 미분의 도함수 개념과 연결해 분석하고, 파이썬으로 간단한 2차 함수 최솟값 탐색 실험을 수행함.', growth: '학습률 변화에 따른 수렴 속도 차이를 비교 보고서로 정리함.' },
       { field: '의약·보건', major: '의예·약학·간호학과', subject: '생명과학Ⅰ / 화학Ⅰ', topic: '항생제 내성균의 발생 메커니즘과 표적 치료제 작용 원리 분석', activity: '세균의 자연선택 과정과 베타락탐계 항생제의 세포벽 합성 저해 기전을 자료 조사하고, 내성 극복을 위한 병용 요법 사례를 발표함.', growth: '분자 구조와 수용체 결합 특이성에 대한 심화 독서를 진행함.' },
       { field: '법·경찰·행정', major: '경찰행정학과·법학과', subject: '정치와 법 / 확률과 통계', topic: '범죄 통계 데이터의 조건부확률 분석과 예측적 치안 모델의 법적 쟁점 탐구', activity: '지역별 범죄 발생 통계 자료를 조건부확률 개념으로 분석하고, AI 기반 치안 예측 시스템 도입 시 개인정보 보호와 영장주의 원칙의 충돌 문제를 토론함.', growth: '데이터 기반 치안 정책의 실효성과 인권 보장 균형 방안을 제언함.' },
       { field: '인문·상경', major: '경영학과·경제학과', subject: '경제 / 사회·문화', topic: '금리 변동이 가계 소비와 기업 투자 심리에 미치는 파급 효과 분석', activity: '한국은행 기준금리 추이와 소비자물가지수 자료를 비교 분석하며, 통화정책이 실물경제에 전달되는 경로를 도식화하여 발표함.', growth: 'ESG 경영이 장기 기업가치에 미치는 영향을 재무제표 사례와 연계해 탐구함.' },
       { field: '자연·환경', major: '화학생명공학·환경공학과', subject: '화학Ⅱ / 지구과학Ⅰ', topic: '이산화탄소 포집·활용(CCU) 촉매 반응의 활성화 에너지 저감 원리 탐구', activity: '온실가스 감축을 위한 탄소 포집 기술의 화학 반응식을 분석하고, 촉매 종류에 따른 반응 속도와 효율 차이를 문헌 조사로 비교함.', growth: '친환경 공정 전환의 경제성과 기술적 과제를 정리한 소논문형 보고서를 작성함.' },
       { field: '공학·IT', major: '전자공학·반도체공학과', subject: '물리학Ⅰ / 물리학Ⅱ', topic: '반도체 P-N 접합 다이오드의 정류 작용과 미세공정 한계 극복 기술 탐구', activity: '에너지 띠 이론을 바탕으로 도체·반도체·절연체의 전기전도성 차이를 설명하고, 핀펫(FinFET) 및 GAA 구조의 작동 원리를 탐구함.', growth: '차세대 저전력 반도체 소자의 방열 설계 방안을 추가 조사함.' }
     ];
-
-    function switchMainTab(tab) {
-      var draftView = document.getElementById('view-draft');
-      var guideView = document.getElementById('view-guide');
-      var draftBtn = document.getElementById('tab-draft-btn');
-      var guideBtn = document.getElementById('tab-guide-btn');
-
-      if (tab === 'draft') {
-        draftView.classList.remove('hidden');
-        guideView.classList.add('hidden');
-        draftBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-black bg-purple-600 text-white shadow-xs transition cursor-pointer';
-        guideBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900 transition cursor-pointer';
-      } else {
-        draftView.classList.add('hidden');
-        guideView.classList.remove('hidden');
-        guideBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-black bg-purple-600 text-white shadow-xs transition cursor-pointer';
-        draftBtn.className = 'px-5 py-2 rounded-xl text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        renderGuideCards();
-      }
-    }
 
     function setCompetency(comp) {
       selectedCompetency = comp;
@@ -282,6 +235,7 @@
       document.getElementById('draft-activity').value = '교과서 속 조건부확률 개념을 학습한 뒤 실제 지역별 치안 통계 데이터를 수집하여 시간대·유형별 범죄 발생 확률을 직접 계산함. 표본 크기와 기저율 오류로 인해 통계가 왜곡될 수 있음을 파악하고 이를 보완한 발표 자료를 제작해 급우들에게 논리적으로 설명함.';
       document.getElementById('draft-growth').value = '데이터 기반 치안 정책의 실효성과 개인정보 보호의 균형점을 다룬 관련 도서를 탐독하며 후속 탐구 보고서를 작성함.';
       setCompetency('진로역량');
+      generateDraft();
     }
 
     function resetDraftForm() {
@@ -313,7 +267,7 @@
       var growth = (document.getElementById('draft-growth').value || '').trim();
 
       if (!topic && !activity) {
-        alert('탐구 주제나 학생 활동 내용 메모를 먼저 입력해 주세요.');
+        alert('세특 탐구 주제나 활동 내용을 먼저 입력해 주세요.');
         return;
       }
 
@@ -362,8 +316,7 @@
         parts = [intro, bodyPart, compSentence, extra, closing];
       }
 
-      var result = parts.join(' ');
-      document.getElementById('draft-output').value = result;
+      document.getElementById('draft-output').value = parts.join(' ');
       updateCharCounter();
     }
 
@@ -402,7 +355,7 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function() {
-          alert('생기부 초안이 복사되었습니다.');
+          alert('세특 초안이 복사되었습니다.');
         });
       } else {
         prompt('아래 초안을 복사해 사용하세요:', text);
@@ -424,7 +377,7 @@
       document.getElementById('saved-draft-count').textContent = savedDrafts.length;
       var box = document.getElementById('saved-draft-list');
       if (savedDrafts.length === 0) {
-        box.innerHTML = '저장된 초안이 없습니다. 생성 후 [★ 보관함에 저장]을 누르면 과목별로 모아볼 수 있습니다.';
+        box.innerHTML = '저장된 초안이 없습니다. 생성 후 [★ 보관함에 저장]을 눌러 모아보세요.';
         return;
       }
       box.innerHTML = '';
@@ -472,7 +425,7 @@
             '<p class="text-xs text-slate-600 leading-relaxed">' + g.activity + '</p>' +
           '</div>' +
           '<button type="button" onclick="applyGuideToDraft(' + idx + ')" class="w-full py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold transition cursor-pointer">' +
-            '✍️ 이 주제로 초안 입력창 채우기' +
+            '✍️ 위 세특 입력란에 넣기' +
           '</button>';
         grid.appendChild(card);
       });
@@ -487,9 +440,11 @@
       document.getElementById('draft-topic').value = g.topic;
       document.getElementById('draft-activity').value = g.activity;
       document.getElementById('draft-growth').value = g.growth;
-      switchMainTab('draft');
       generateDraft();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    renderGuideCards();
   </script>
 </body>
 </html>
