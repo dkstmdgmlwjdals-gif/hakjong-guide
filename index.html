@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 학종·세특 진단 &amp; 생기부 초안 생성기</title>
+  <title>수능애 학종·세특 AI 진단 &amp; 생기부 초안 생성기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -24,15 +24,18 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-purple-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
-          학종
+          AI학종
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 학종·세특 진단 &amp; 생기부 초안 생성기</h1>
-          <p class="text-[11px] text-slate-500">생기부 4대 영역 1~5점 진단 · 과목별 세특 입력란 · 생기부 초안 자동 생성</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 학종·세특 AI 진단 &amp; 초안 생성기</h1>
+          <p class="text-[11px] text-slate-500">생기부 4대 영역 1~5점 진단 · Gemini/OpenAI API 연동 · 세특 초안 자동 생성</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openApiKeyModal()" id="api-status-btn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer">
+          ⚙️ AI API 키 설정 (기본모드)
+        </button>
         <a href="https://susi-university.vercel.app/" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">
           수시 분석기
         </a>
@@ -47,7 +50,7 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-    <!-- ==================== 1. 상단 생기부 4개 영역 (1~5점) 입력 패널 (복원) ==================== -->
+    <!-- ==================== 1. 상단 생기부 4개 영역 (1~5점) & AI 진단 패널 ==================== -->
     <section class="bg-white rounded-3xl border-2 border-indigo-200 p-5 sm:p-6 shadow-xs space-y-5 no-print">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
@@ -69,25 +72,35 @@
       <!-- 4개 역량 1~5점 클릭 창 -->
       <div id="record-score-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-      <!-- 실시간 학종 종합 진단 결과 바 -->
-      <div class="rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 text-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span id="record-grade-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">점수 미입력</span>
-            <span id="record-sum-label" class="text-xs font-bold text-indigo-200">총점 0 / 20점 (100점 환산 0점)</span>
+      <!-- 실시간 학종 종합 진단 & AI 코칭 박스 -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 text-white p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="record-grade-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-900 text-xs font-black">점수 미입력</span>
+              <span id="record-sum-label" class="text-xs font-bold text-indigo-200">총점 0 / 20점 (100점 환산 0점)</span>
+            </div>
+            <p id="record-diagnosis-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              위 4개 생기부 영역에서 각각 1점~5점을 누르면 학종 경쟁력 진단과 세특 보완 방향이 즉시 계산됩니다.
+            </p>
           </div>
-          <p id="record-diagnosis-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            위 4개 생기부 영역에서 각각 1점~5점을 누르면 학종 경쟁력 진단과 세특 보완 방향이 즉시 계산됩니다.
-          </p>
+          <div class="flex items-center gap-3 shrink-0">
+            <button type="button" id="ai-coach-btn" onclick="runAiRecordCoaching()" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-black transition cursor-pointer shadow-sm">
+              🤖 AI 역량·면접 분석
+            </button>
+            <div class="flex items-baseline gap-1 bg-white/10 px-4 py-2 rounded-2xl">
+              <span id="record-100-score" class="text-3xl font-black text-amber-300 tabular-nums">0</span>
+              <span class="text-xs font-extrabold text-indigo-200">/ 100점</span>
+            </div>
+          </div>
         </div>
-        <div class="flex items-baseline gap-1 shrink-0 bg-white/10 px-4 py-2.5 rounded-2xl">
-          <span id="record-100-score" class="text-3xl font-black text-amber-300 tabular-nums">0</span>
-          <span class="text-xs font-extrabold text-indigo-200">/ 100점</span>
-        </div>
+
+        <!-- AI 상세 진단 출력 영역 -->
+        <div id="ai-record-coaching-box" class="hidden rounded-2xl bg-white/10 border border-white/15 p-4 text-xs sm:text-sm text-slate-100 space-y-2 leading-relaxed whitespace-pre-line"></div>
       </div>
     </section>
 
-    <!-- ==================== 2. 과목별 세특 입력란 & 초안 생성기 ==================== -->
+    <!-- ==================== 2. 과목별 세특 입력란 & AI 초안 생성기 ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- 왼쪽: 세특 입력란 -->
       <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-purple-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
@@ -163,18 +176,18 @@
           <button type="button" onclick="resetDraftForm()" class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold transition cursor-pointer">
             입력 지우기
           </button>
-          <button type="button" onclick="generateDraft()" class="flex-1 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-black shadow-md transition cursor-pointer">
-            ✨ 세특 초안 만들기
+          <button type="button" id="generate-draft-btn" onclick="generateDraft()" class="flex-1 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-black shadow-md transition cursor-pointer">
+            🤖 AI 세특 초안 만들기
           </button>
         </div>
       </div>
 
-      <!-- 오른쪽: 생성된 세특 초안 결과 & 보관함 -->
+      <!-- 오른쪽: 생성된 세특 초안 결과 & AI 다듬기 -->
       <div class="lg:col-span-6 space-y-4">
         <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">명사형(~함/~임) 자동 정리 · 직접 수정 가능</span>
+              <span id="draft-engine-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold">기본 자동 생성 모드 · API 키 연결 시 생성형 AI 작동</span>
               <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">완성된 세특 초안</h2>
             </div>
             <div class="text-right">
@@ -183,11 +196,12 @@
             </div>
           </div>
 
-          <textarea id="draft-output" oninput="updateCharCounter()" rows="12" placeholder="왼쪽 세특 입력란에 내용을 입력하고 [✨ 세특 초안 만들기]를 누르면 이곳에 초안이 생성됩니다." class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-purple-600 focus:outline-none p-4 text-sm text-slate-900 leading-relaxed"></textarea>
+          <textarea id="draft-output" oninput="updateCharCounter()" rows="12" placeholder="왼쪽 세특 입력란에 내용을 입력하고 [🤖 AI 세특 초안 만들기]를 누르면 이곳에 초안이 생성됩니다." class="w-full rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-purple-600 focus:outline-none p-4 text-sm text-slate-900 leading-relaxed"></textarea>
 
+          <!-- AI 다듬기 보조 버튼 -->
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <button type="button" onclick="appendEndingPolish('academic')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-bold text-slate-700 cursor-pointer">+ 학업역량 문장 추가</button>
-            <button type="button" onclick="appendEndingPolish('career')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-purple-50 hover:text-purple-700 text-xs font-bold text-slate-700 cursor-pointer">+ 전공 연계 문장 추가</button>
+            <button type="button" id="refine-polish-btn" onclick="aiRefineDraft('polish')" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-extrabold cursor-pointer">🤖 AI 문장 매끄럽게 다듬기</button>
+            <button type="button" id="refine-interview-btn" onclick="aiRefineDraft('interview')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold cursor-pointer">💬 AI 예상 면접질문 붙이기</button>
             <button type="button" onclick="saveDraftToHistory()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold cursor-pointer">★ 보관함에 저장</button>
           </div>
 
@@ -235,10 +249,176 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 no-print">
-    수능애 학종·세특 진단 &amp; 생기부 초안 생성기 · 실제 학생 활동 사실을 바탕으로 검토 후 활용하세요.
+    수능애 학종·세특 AI 진단 &amp; 생기부 초안 생성기 · 실제 학생 활동 사실을 바탕으로 검토 후 활용하세요.
   </footer>
 
+  <!-- ==================== AI API 키 설정 모달 (브라우저 로컬 저장) ==================== -->
+  <div id="api-key-modal" onclick="if(event.target===this) closeApiKeyModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold">생성형 AI API 연결</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">Gemini / OpenAI API 키 설정</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">입력하신 키는 GitHub 코드에 올라가지 않고 현재 브라우저에만 저장됩니다.</p>
+        </div>
+        <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">AI 제공사 선택</label>
+          <select id="api-provider-select" onchange="updateApiKeyPlaceholder()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900">
+            <option value="gemini">Google Gemini (gemini-2.5-flash 추천)</option>
+            <option value="openai">OpenAI (gpt-4o-mini 추천)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">API 키 입력</label>
+          <input id="api-key-input" type="password" placeholder="AIzaSy... 형태의 Gemini API 키를 입력하세요" class="w-full rounded-2xl border-2 border-slate-200 focus:border-purple-600 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900" />
+          <p class="text-[11px] text-slate-400 mt-1">• 비워두고 저장하면 키 없이 작동하는 기본 모드로 전환됩니다.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold cursor-pointer">
+          키 삭제
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">닫기</button>
+          <button type="button" onclick="saveApiKeySettings()" class="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold cursor-pointer">저장하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    var API_STORAGE_KEY = 'suneungae_hakjong_ai_cfg_v1';
+
+    function loadAiConfig() {
+      try {
+        var raw = localStorage.getItem(API_STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              provider: parsed.provider === 'openai' ? 'openai' : 'gemini',
+              apiKey: (parsed.apiKey || '').trim()
+            };
+          }
+        }
+      } catch (e) {}
+      return { provider: 'gemini', apiKey: '' };
+    }
+
+    var aiConfig = loadAiConfig();
+
+    function syncAiStatusBadge() {
+      var btn = document.getElementById('api-status-btn');
+      var badge = document.getElementById('draft-engine-badge');
+      if (aiConfig.apiKey) {
+        var label = aiConfig.provider === 'openai' ? 'OpenAI 연결됨' : 'Gemini AI 연결됨';
+        btn.textContent = '🟢 ' + label;
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold transition cursor-pointer';
+        badge.textContent = '✨ ' + label + ' · 생성형 AI 문장 작성 활성화';
+        badge.className = 'px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold';
+      } else {
+        btn.textContent = '⚙️ AI API 키 설정 (기본모드)';
+        btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition cursor-pointer';
+        badge.textContent = '기본 자동 생성 모드 · API 키 연결 시 생성형 AI 작동';
+        badge.className = 'px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold';
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('api-provider-select').value = aiConfig.provider;
+      document.getElementById('api-key-input').value = aiConfig.apiKey;
+      updateApiKeyPlaceholder();
+      document.getElementById('api-key-modal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('api-key-modal').classList.add('hidden');
+    }
+
+    function updateApiKeyPlaceholder() {
+      var prov = document.getElementById('api-provider-select').value;
+      var inp = document.getElementById('api-key-input');
+      inp.placeholder = prov === 'openai'
+        ? 'sk-... 형태의 OpenAI API 키를 입력하세요'
+        : 'AIzaSy... 형태의 Google Gemini API 키를 입력하세요';
+    }
+
+    function saveApiKeySettings() {
+      aiConfig = {
+        provider: document.getElementById('api-provider-select').value,
+        apiKey: (document.getElementById('api-key-input').value || '').trim()
+      };
+      try {
+        localStorage.setItem(API_STORAGE_KEY, JSON.stringify(aiConfig));
+      } catch (e) {}
+      syncAiStatusBadge();
+      closeApiKeyModal();
+    }
+
+    function clearApiKey() {
+      aiConfig = { provider: 'gemini', apiKey: '' };
+      try {
+        localStorage.removeItem(API_STORAGE_KEY);
+      } catch (e) {}
+      document.getElementById('api-key-input').value = '';
+      syncAiStatusBadge();
+      closeApiKeyModal();
+    }
+
+    async function callGenerativeAI(systemPrompt, userPrompt) {
+      if (!aiConfig.apiKey) {
+        throw new Error('NO_API_KEY');
+      }
+
+      if (aiConfig.provider === 'openai') {
+        var resOpenAi = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + aiConfig.apiKey
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.65
+          })
+        });
+        if (!resOpenAi.ok) {
+          var errOpenAi = await resOpenAi.text();
+          throw new Error('OpenAI 오류(' + resOpenAi.status + '): ' + errOpenAi);
+        }
+        var dataOpenAi = await resOpenAi.json();
+        return (dataOpenAi.choices && dataOpenAi.choices[0] && dataOpenAi.choices[0].message && dataOpenAi.choices[0].message.content || '').trim();
+      } else {
+        var urlGemini = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(aiConfig.apiKey);
+        var resGemini = await fetch(urlGemini, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.65 }
+          })
+        });
+        if (!resGemini.ok) {
+          var errGemini = await resGemini.text();
+          throw new Error('Gemini API 오류(' + resGemini.status + '): ' + errGemini);
+        }
+        var dataGemini = await resGemini.json();
+        var parts = dataGemini.candidates && dataGemini.candidates[0] && dataGemini.candidates[0].content && dataGemini.candidates[0].content.parts;
+        return (parts && parts[0] && parts[0].text || '').trim();
+      }
+    }
+
     // ==================== 1. 생기부 4개 영역 (1~5점) 입력 상태 ====================
     var RECORD_AREAS = [
       { key: 'acad', title: '① 학업역량', desc: '교과 성취도 · 학업 태도 · 탐구 의지' },
@@ -248,6 +428,17 @@
     ];
 
     var recordScores = { acad: 0, career: 0, comm: 0, seteuk: 0 };
+    var selectedCompetency = '학업역량';
+    var savedDrafts = [];
+
+    var GUIDE_TOPICS = [
+      { field: '공학·IT', major: '컴퓨터공학·AI학과', subject: '미적분 / 정보', topic: '경사하강법의 미분 원리를 활용한 AI 손실함수 최적화 과정 탐구', activity: '인공지능 모델 학습 시 오차를 줄이는 경사하강법의 수학적 원리를 미분의 도함수 개념과 연결해 분석하고, 파이썬으로 간단한 2차 함수 최솟값 탐색 실험을 수행함.', growth: '학습률 변화에 따른 수렴 속도 차이를 비교 보고서로 정리함.' },
+      { field: '의약·보건', major: '의예·약학·간호학과', subject: '생명과학Ⅰ / 화학Ⅰ', topic: '항생제 내성균의 발생 메커니즘과 표적 치료제 작용 원리 분석', activity: '세균의 자연선택 과정과 베타락탐계 항생제의 세포벽 합성 저해 기전을 자료 조사하고, 내성 극복을 위한 병용 요법 사례를 발표함.', growth: '분자 구조와 수용체 결합 특이성에 대한 심화 독서를 진행함.' },
+      { field: '법·경찰·행정', major: '경찰행정학과·법학과', subject: '정치와 법 / 확률과 통계', topic: '범죄 통계 데이터의 조건부확률 분석과 예측적 치안 모델의 법적 쟁점 탐구', activity: '지역별 범죄 발생 통계 자료를 조건부확률 개념으로 분석하고, AI 기반 치안 예측 시스템 도입 시 개인정보 보호와 영장주의 원칙의 충돌 문제를 토론함.', growth: '데이터 기반 치안 정책의 실효성과 인권 보장 균형 방안을 제언함.' },
+      { field: '인문·상경', major: '경영학과·경제학과', subject: '경제 / 사회·문화', topic: '금리 변동이 가계 소비와 기업 투자 심리에 미치는 파급 효과 분석', activity: '한국은행 기준금리 추이와 소비자물가지수 자료를 비교 분석하며, 통화정책이 실물경제에 전달되는 경로를 도식화하여 발표함.', growth: 'ESG 경영이 장기 기업가치에 미치는 영향을 재무제표 사례와 연계해 탐구함.' },
+      { field: '자연·환경', major: '화학생명공학·환경공학과', subject: '화학Ⅱ / 지구과학Ⅰ', topic: '이산화탄소 포집·활용(CCU) 촉매 반응의 활성화 에너지 저감 원리 탐구', activity: '온실가스 감축을 위한 탄소 포집 기술의 화학 반응식을 분석하고, 촉매 종류에 따른 반응 속도와 효율 차이를 문헌 조사로 비교함.', growth: '친환경 공정 전환의 경제성과 기술적 과제를 정리한 소논문형 보고서를 작성함.' },
+      { field: '공학·IT', major: '전자공학·반도체공학과', subject: '물리학Ⅰ / 물리학Ⅱ', topic: '반도체 P-N 접합 다이오드의 정류 작용과 미세공정 한계 극복 기술 탐구', activity: '에너지 띠 이론을 바탕으로 도체·반도체·절연체의 전기전도성 차이를 설명하고, 핀펫(FinFET) 및 GAA 구조의 작동 원리를 탐구함.', growth: '차세대 저전력 반도체 소자의 방열 설계 방안을 추가 조사함.' }
+    ];
 
     function renderRecordScoreGrid() {
       var grid = document.getElementById('record-score-grid');
@@ -302,7 +493,7 @@
 
       if (sum === 0) {
         badgeEl.textContent = '점수 미입력';
-        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-black';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-900 text-xs font-black';
         textEl.textContent = '위 4개 생기부 영역에서 각각 1점~5점을 누르면 학종 경쟁력 진단과 세특 보완 방향이 즉시 계산됩니다.';
         return;
       }
@@ -330,18 +521,52 @@
       }
     }
 
-    // ==================== 2. 세특 입력란 & 초안 생성기 ====================
-    var selectedCompetency = '학업역량';
-    var savedDrafts = [];
+    async function runAiRecordCoaching() {
+      var box = document.getElementById('ai-record-coaching-box');
+      var btn = document.getElementById('ai-coach-btn');
+      var sum = recordScores.acad + recordScores.career + recordScores.comm + recordScores.seteuk;
+      var score100 = Math.round((sum / 20) * 100);
+      var major = (document.getElementById('draft-major').value || '희망 전공').trim();
+      var subject = (document.getElementById('draft-subject').value || '주요 교과').trim();
+      var topic = (document.getElementById('draft-topic').value || '수업 연계 탐구 주제').trim();
 
-    var GUIDE_TOPICS = [
-      { field: '공학·IT', major: '컴퓨터공학·AI학과', subject: '미적분 / 정보', topic: '경사하강법의 미분 원리를 활용한 AI 손실함수 최적화 과정 탐구', activity: '인공지능 모델 학습 시 오차를 줄이는 경사하강법의 수학적 원리를 미분의 도함수 개념과 연결해 분석하고, 파이썬으로 간단한 2차 함수 최솟값 탐색 실험을 수행함.', growth: '학습률 변화에 따른 수렴 속도 차이를 비교 보고서로 정리함.' },
-      { field: '의약·보건', major: '의예·약학·간호학과', subject: '생명과학Ⅰ / 화학Ⅰ', topic: '항생제 내성균의 발생 메커니즘과 표적 치료제 작용 원리 분석', activity: '세균의 자연선택 과정과 베타락탐계 항생제의 세포벽 합성 저해 기전을 자료 조사하고, 내성 극복을 위한 병용 요법 사례를 발표함.', growth: '분자 구조와 수용체 결합 특이성에 대한 심화 독서를 진행함.' },
-      { field: '법·경찰·행정', major: '경찰행정학과·법학과', subject: '정치와 법 / 확률과 통계', topic: '범죄 통계 데이터의 조건부확률 분석과 예측적 치안 모델의 법적 쟁점 탐구', activity: '지역별 범죄 발생 통계 자료를 조건부확률 개념으로 분석하고, AI 기반 치안 예측 시스템 도입 시 개인정보 보호와 영장주의 원칙의 충돌 문제를 토론함.', growth: '데이터 기반 치안 정책의 실효성과 인권 보장 균형 방안을 제언함.' },
-      { field: '인문·상경', major: '경영학과·경제학과', subject: '경제 / 사회·문화', topic: '금리 변동이 가계 소비와 기업 투자 심리에 미치는 파급 효과 분석', activity: '한국은행 기준금리 추이와 소비자물가지수 자료를 비교 분석하며, 통화정책이 실물경제에 전달되는 경로를 도식화하여 발표함.', growth: 'ESG 경영이 장기 기업가치에 미치는 영향을 재무제표 사례와 연계해 탐구함.' },
-      { field: '자연·환경', major: '화학생명공학·환경공학과', subject: '화학Ⅱ / 지구과학Ⅰ', topic: '이산화탄소 포집·활용(CCU) 촉매 반응의 활성화 에너지 저감 원리 탐구', activity: '온실가스 감축을 위한 탄소 포집 기술의 화학 반응식을 분석하고, 촉매 종류에 따른 반응 속도와 효율 차이를 문헌 조사로 비교함.', growth: '친환경 공정 전환의 경제성과 기술적 과제를 정리한 소논문형 보고서를 작성함.' },
-      { field: '공학·IT', major: '전자공학·반도체공학과', subject: '물리학Ⅰ / 물리학Ⅱ', topic: '반도체 P-N 접합 다이오드의 정류 작용과 미세공정 한계 극복 기술 탐구', activity: '에너지 띠 이론을 바탕으로 도체·반도체·절연체의 전기전도성 차이를 설명하고, 핀펫(FinFET) 및 GAA 구조의 작동 원리를 탐구함.', growth: '차세대 저전력 반도체 소자의 방열 설계 방안을 추가 조사함.' }
-    ];
+      var sorted = RECORD_AREAS.slice().sort(function(a, b) {
+        return (recordScores[b.key] || 0) - (recordScores[a.key] || 0);
+      });
+      var strongest = sorted[0];
+      var weakest = sorted[sorted.length - 1];
+
+      if (aiConfig.apiKey) {
+        btn.disabled = true;
+        btn.textContent = '⏳ AI 분석 중...';
+        box.classList.remove('hidden');
+        box.textContent = '연결된 AI가 학생부 역량 점수와 탐구 주제를 분석하고 있습니다...';
+        try {
+          var sys = '당신은 대한민국 대입 학생부종합전형 전문 컨설턴트입니다. 간결하고 실전적인 한국어 불릿 4줄로 답변하세요.';
+          var usr = '학생부 4대 역량 점수(각 5점 만점): 학업역량 ' + recordScores.acad + '점, 진로역량 ' + recordScores.career + '점, 공동체역량 ' + recordScores.comm + '점, 세특·탐구 깊이 ' + recordScores.seteuk + '점 (총 ' + score100 + '/100점).\n' +
+            '희망 전공: ' + major + ', 과목: ' + subject + ', 탐구 주제: ' + topic + '.\n' +
+            '다음 4가지를 작성해 주세요: 1) 종합 경쟁력 진단 2) 강점 활용 전략 3) 가장 낮은 영역 세특 보완 처방 4) 예상 서류기반 면접 질문 2개.';
+          var aiReply = await callGenerativeAI(sys, usr);
+          box.textContent = aiReply;
+        } catch (err) {
+          box.textContent = '⚠️ AI API 호출에 실패하여 기본 분석으로 표시합니다.\n사유: ' + err.message + '\n\n' +
+            '• 강점 영역: ' + strongest.title + ' (' + (recordScores[strongest.key] || 0) + '점)\n' +
+            '• 보완 우선순위: ' + weakest.title + ' (' + (recordScores[weakest.key] || 0) + '점)\n' +
+            '• 예상 면접 질문: "‘' + topic + '’ 활동에서 가장 어려웠던 점과 해결 과정을 설명해 보세요."';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🤖 AI 역량·면접 분석';
+        }
+        return;
+      }
+
+      box.innerHTML =
+        '<p class="font-black text-amber-300">🤖 AI 생기부 역량 분석 리포트 (' + score100 + '/100점 · 기본모드)</p>' +
+        '<p>• <strong>강점 영역:</strong> ' + strongest.title + ' (' + (recordScores[strongest.key] || 0) + '점) — 면접 시 가장 자신 있게 설명할 수 있는 핵심 근거로 활용하세요.</p>' +
+        '<p>• <strong>보완 우선순위:</strong> ' + weakest.title + ' (' + (recordScores[weakest.key] || 0) + '점) — 아래 세특 입력란에서 탐구 과정과 한계점 극복 사례를 보강해 주세요.</p>' +
+        '<p>• <strong>AI 예상 면접 질문:</strong> "‘' + topic + '’ 활동에서 가장 어려웠던 점과 ' + major + ' 학업에 어떤 도움이 되었는지 설명해 보세요."</p>';
+      box.classList.remove('hidden');
+    }
 
     function setCompetency(comp) {
       selectedCompetency = comp;
@@ -389,20 +614,7 @@
       return t;
     }
 
-    function generateDraft() {
-      var category = document.getElementById('draft-category').value;
-      var targetLen = parseInt(document.getElementById('draft-length').value, 10) || 500;
-      var major = (document.getElementById('draft-major').value || '').trim();
-      var subject = (document.getElementById('draft-subject').value || '').trim();
-      var topic = (document.getElementById('draft-topic').value || '').trim();
-      var activity = (document.getElementById('draft-activity').value || '').trim();
-      var growth = (document.getElementById('draft-growth').value || '').trim();
-
-      if (!topic && !activity) {
-        alert('세특 탐구 주제나 활동 내용을 먼저 입력해 주세요.');
-        return;
-      }
-
+    function buildLocalRuleDraft(category, targetLen, major, subject, topic, activity, growth) {
       var intro = '';
       if (category === '세특') {
         intro = (subject ? subject + ' 수업에서 ' : '교과 수업에서 ') +
@@ -447,18 +659,107 @@
         var extra = '또한 탐구 과정에서 직면한 자료 해석의 한계를 객관적으로 짚어내고 대안적 접근 방식을 모색함으로써, 단순 지식 습득을 넘어 비판적 사고력과 지속적인 성장 가능성을 보여주었음.';
         parts = [intro, bodyPart, compSentence, extra, closing];
       }
+      return parts.join(' ');
+    }
 
-      document.getElementById('draft-output').value = parts.join(' ');
+    async function generateDraft() {
+      var category = document.getElementById('draft-category').value;
+      var targetLen = parseInt(document.getElementById('draft-length').value, 10) || 500;
+      var major = (document.getElementById('draft-major').value || '').trim();
+      var subject = (document.getElementById('draft-subject').value || '').trim();
+      var topic = (document.getElementById('draft-topic').value || '').trim();
+      var activity = (document.getElementById('draft-activity').value || '').trim();
+      var growth = (document.getElementById('draft-growth').value || '').trim();
+      var btn = document.getElementById('generate-draft-btn');
+      var out = document.getElementById('draft-output');
+
+      if (!topic && !activity) {
+        alert('세특 탐구 주제나 활동 내용을 먼저 입력해 주세요.');
+        return;
+      }
+
+      if (aiConfig.apiKey) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 생성형 AI 작성 중...';
+        out.value = '연결된 AI가 생기부 기재 규정에 맞춰 초안을 작성하고 있습니다...';
+        updateCharCounter();
+        try {
+          var sys = '당신은 고등학교 교사 및 대입 학생부종합전형 전문가입니다. 학교생활기록부 기재 요령에 따라 모든 문장을 명사형 종결 어미(~함, ~임, ~보임, ~분석함)로 끝내고, 주어(학생은/그는)를 반복하지 않으며, 하나의 완성된 문단으로만 출력하세요. 제목이나 글자 수 표기는 절대 붙이지 마세요.';
+          var usr = '작성 영역: ' + category + '\n' +
+            '목표 글자 수: 공백 포함 약 ' + targetLen + '자 내외\n' +
+            '과목명: ' + (subject || '미지정') + '\n' +
+            '희망 계열/학과: ' + (major || '미지정') + '\n' +
+            '강조 핵심 역량: ' + selectedCompetency + '\n' +
+            '탐구 주제/단원: ' + (topic || '없음') + '\n' +
+            '학생 실제 활동 내용: ' + (activity || '없음') + '\n' +
+            '후속 탐구 및 성장 포인트: ' + (growth || '없음') + '\n' +
+            '위 실제 활동 사실을 바탕으로 구체적이고 설득력 있는 생기부 초안을 작성해 주세요.';
+          var generated = await callGenerativeAI(sys, usr);
+          out.value = generated;
+          updateCharCounter();
+        } catch (err) {
+          alert('AI API 호출 오류로 기본 생성기로 작성합니다.\n(' + err.message + ')');
+          out.value = buildLocalRuleDraft(category, targetLen, major, subject, topic, activity, growth);
+          updateCharCounter();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🤖 AI 세특 초안 만들기';
+        }
+        return;
+      }
+
+      out.value = buildLocalRuleDraft(category, targetLen, major, subject, topic, activity, growth);
       updateCharCounter();
     }
 
-    function appendEndingPolish(type) {
+    async function aiRefineDraft(mode) {
       var out = document.getElementById('draft-output');
       var cur = out.value.trim();
-      var add = type === 'academic'
-        ? '교과 원리에 대한 정확한 이해를 바탕으로 심화 질문을 던지고 논리적 근거를 들어 자신의 견해를 설득력 있게 제시함.'
-        : '탐구 과정에서 도출한 시사점을 희망 전공 분야의 실제 과제와 연결하여 구체적인 해결 방안을 모색하는 모습이 돋보임.';
-      out.value = cur ? (cur + ' ' + add) : add;
+      if (!cur) {
+        alert('먼저 세특 초안을 생성해 주세요.');
+        return;
+      }
+
+      if (aiConfig.apiKey) {
+        var btnId = mode === 'polish' ? 'refine-polish-btn' : 'refine-interview-btn';
+        var btn = document.getElementById(btnId);
+        var origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ AI 처리 중...';
+        try {
+          if (mode === 'polish') {
+            var polished = await callGenerativeAI(
+              '당신은 고등학교 생기부 세특 첨삭 전문가입니다. 사실관계를 왜곡하거나 과장하지 않으면서 명사형 종결(~함/~임)로 어휘와 문장 연결을 더욱 세련되게 다듬어 본문만 출력하세요.',
+              '다음 생기부 초안을 자연스럽고 깊이 있게 다듬어 주세요:\n\n' + cur
+            );
+            out.value = polished;
+          } else {
+            var q = await callGenerativeAI(
+              '당신은 대학 입학사정관입니다. 주어진 생기부 세특 내용을 바탕으로 실제 서류 기반 면접에서 나올 심층 질문 2개를 간결하게 작성하세요.',
+              '다음 생기부 초안을 보고 예상 면접 질문 2개를 만들어 주세요:\n\n' + cur
+            );
+            out.value = cur + '\n\n[AI 예상 면접질문]\n' + q;
+          }
+          updateCharCounter();
+        } catch (err) {
+          alert('AI API 호출에 실패했습니다: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+        return;
+      }
+
+      if (mode === 'polish') {
+        var cleaned = cur.replace(/\s+/g, ' ').replace(/\.\s*\./g, '.');
+        if (!/역량|성장|탐구/.test(cleaned.slice(-15))) {
+          cleaned += ' 탐구 과정 전반에서 자기주도성과 학문적 성실성이 일관되게 드러남.';
+        }
+        out.value = cleaned;
+      } else if (mode === 'interview') {
+        var topic = (document.getElementById('draft-topic').value || '해당 탐구 주제').trim();
+        out.value = cur + '\n\n[AI 예상 면접질문] ' + topic + '를 수행하며 마주한 한계는 무엇이며, 이를 어떻게 해결했는지 구체적인 사례를 들어 설명해 보세요.';
+      }
       updateCharCounter();
     }
 
@@ -576,6 +877,7 @@
       window.scrollTo({ top: 320, behavior: 'smooth' });
     }
 
+    syncAiStatusBadge();
     renderRecordScoreGrid();
     updateRecordDiagnosis();
     renderGuideCards();
