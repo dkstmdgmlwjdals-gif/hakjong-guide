@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>수능애 학종·세특 가이드 &amp; 세특 입력·초안 생성기</title>
+  <title>수능애 학종·세특 진단 &amp; 생기부 초안 생성기</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -24,11 +24,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-purple-600 text-white font-black text-sm flex items-center justify-center shadow-sm">
-          세특
+          학종
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 학종·세특 입력 &amp; 초안 생성기</h1>
-          <p class="text-[11px] text-slate-500">과목별 세특 입력란 · 생기부 초안 자동 생성 · 글자 수/바이트 확인 · 계열별 탐구 주제</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">수능애 학종·세특 진단 &amp; 생기부 초안 생성기</h1>
+          <p class="text-[11px] text-slate-500">생기부 4대 영역 1~5점 진단 · 과목별 세특 입력란 · 생기부 초안 자동 생성</p>
         </div>
       </div>
 
@@ -46,8 +46,48 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
-    <!-- ==================== 1. 세특 입력란 & 초안 생성기 (항상 노출) ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- ==================== 1. 상단 생기부 4개 영역 (1~5점) 입력 패널 (복원) ==================== -->
+    <section class="bg-white rounded-3xl border-2 border-indigo-200 p-5 sm:p-6 shadow-xs space-y-5 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-black">생기부 역량 평가</span>
+            <span class="text-xs font-bold text-slate-500">4개 영역별 1점 ~ 5점 클릭</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1">학생부 종합 역량 점수 입력 (1~5점 척도)</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setAllRecordScores(5)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold cursor-pointer">전체 5점</button>
+          <button type="button" onclick="setAllRecordScores(4)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">전체 4점</button>
+          <button type="button" onclick="setAllRecordScores(3)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">전체 3점</button>
+          <button type="button" onclick="setAllRecordScores(0)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-extrabold cursor-pointer">점수 초기화</button>
+        </div>
+      </div>
+
+      <!-- 4개 역량 1~5점 클릭 창 -->
+      <div id="record-score-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- 실시간 학종 종합 진단 결과 바 -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-900 text-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span id="record-grade-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">점수 미입력</span>
+            <span id="record-sum-label" class="text-xs font-bold text-indigo-200">총점 0 / 20점 (100점 환산 0점)</span>
+          </div>
+          <p id="record-diagnosis-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            위 4개 생기부 영역에서 각각 1점~5점을 누르면 학종 경쟁력 진단과 세특 보완 방향이 즉시 계산됩니다.
+          </p>
+        </div>
+        <div class="flex items-baseline gap-1 shrink-0 bg-white/10 px-4 py-2.5 rounded-2xl">
+          <span id="record-100-score" class="text-3xl font-black text-amber-300 tabular-nums">0</span>
+          <span class="text-xs font-extrabold text-indigo-200">/ 100점</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 과목별 세특 입력란 & 초안 생성기 ==================== -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- 왼쪽: 세특 입력란 -->
       <div class="lg:col-span-6 bg-white rounded-3xl border-2 border-purple-200 p-5 sm:p-6 shadow-xs space-y-4 no-print">
@@ -173,7 +213,7 @@
       </div>
     </section>
 
-    <!-- ==================== 2. 계열별 추천 탐구 주제 가이드 (항상 하단에 함께 노출) ==================== -->
+    <!-- ==================== 3. 계열별 추천 탐구 주제 가이드 ==================== -->
     <section class="space-y-4 no-print">
       <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -195,10 +235,102 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 no-print">
-    수능애 학종·세특 가이드 &amp; 세특 입력·초안 생성기 · 실제 학생 활동 사실을 바탕으로 검토 후 활용하세요.
+    수능애 학종·세특 진단 &amp; 생기부 초안 생성기 · 실제 학생 활동 사실을 바탕으로 검토 후 활용하세요.
   </footer>
 
   <script>
+    // ==================== 1. 생기부 4개 영역 (1~5점) 입력 상태 ====================
+    var RECORD_AREAS = [
+      { key: 'acad', title: '① 학업역량', desc: '교과 성취도 · 학업 태도 · 탐구 의지' },
+      { key: 'career', title: '② 진로역량', desc: '전공 관련 교과 이수 · 진로 탐색 활동' },
+      { key: 'comm', title: '③ 공동체역량', desc: '협업과 소통 · 나눔과 배려 · 리더십' },
+      { key: 'seteuk', title: '④ 세특·탐구 깊이', desc: '심화 보고서 · 발표 · 독서 확장성' }
+    ];
+
+    var recordScores = { acad: 0, career: 0, comm: 0, seteuk: 0 };
+
+    function renderRecordScoreGrid() {
+      var grid = document.getElementById('record-score-grid');
+      grid.innerHTML = '';
+
+      RECORD_AREAS.forEach(function(area) {
+        var cur = recordScores[area.key] || 0;
+        var btns = '';
+        for (var p = 1; p <= 5; p++) {
+          var active = cur === p;
+          btns += '<button type="button" onclick="setRecordScore(\'' + area.key + '\', ' + p + ')" class="flex-1 py-2 rounded-xl text-xs sm:text-sm font-black transition cursor-pointer ' +
+            (active ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50') + '">' +
+            p + '점' +
+          '</button>';
+        }
+
+        var box = document.createElement('div');
+        box.className = 'rounded-2xl bg-slate-50/90 border border-slate-200 p-4 space-y-2.5';
+        box.innerHTML =
+          '<div class="flex items-center justify-between">' +
+            '<span class="text-xs sm:text-sm font-black text-slate-900">' + area.title + '</span>' +
+            '<span class="px-2 py-0.5 rounded-md text-xs font-black ' + (cur > 0 ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-500') + '">' + cur + ' / 5점</span>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500">' + area.desc + '</p>' +
+          '<div class="flex items-center gap-1.5 pt-0.5">' + btns + '</div>';
+        grid.appendChild(box);
+      });
+    }
+
+    function setRecordScore(key, val) {
+      recordScores[key] = (recordScores[key] === val) ? 0 : val;
+      renderRecordScoreGrid();
+      updateRecordDiagnosis();
+    }
+
+    function setAllRecordScores(val) {
+      RECORD_AREAS.forEach(function(a) { recordScores[a.key] = val; });
+      renderRecordScoreGrid();
+      updateRecordDiagnosis();
+    }
+
+    function updateRecordDiagnosis() {
+      var sum = recordScores.acad + recordScores.career + recordScores.comm + recordScores.seteuk;
+      var score100 = Math.round((sum / 20) * 100);
+      var badgeEl = document.getElementById('record-grade-badge');
+      var sumEl = document.getElementById('record-sum-label');
+      var textEl = document.getElementById('record-diagnosis-text');
+      var num100El = document.getElementById('record-100-score');
+
+      num100El.textContent = String(score100);
+      sumEl.textContent = '총점 ' + sum + ' / 20점 (100점 환산 ' + score100 + '점)';
+
+      if (sum === 0) {
+        badgeEl.textContent = '점수 미입력';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-black';
+        textEl.textContent = '위 4개 생기부 영역에서 각각 1점~5점을 누르면 학종 경쟁력 진단과 세특 보완 방향이 즉시 계산됩니다.';
+        return;
+      }
+
+      var lowest = RECORD_AREAS.slice().sort(function(a, b) {
+        return (recordScores[a.key] || 0) - (recordScores[b.key] || 0);
+      })[0];
+
+      if (score100 >= 85) {
+        badgeEl.textContent = 'S등급 · 최상위 학종 경쟁력';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black';
+        textEl.textContent = '전 영역이 고르게 우수합니다. 서류형·면접형 학생부종합전형 모두 적극 지원 가능하며, 아래 세특 입력란에서 전공 심화 탐구 키워드를 구체화해 마무리하세요.';
+      } else if (score100 >= 70) {
+        badgeEl.textContent = 'A등급 · 우수 학종권';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black';
+        textEl.textContent = '전반적인 학생부 완성도가 양호합니다. 상대적으로 점수가 낮은 [' + lowest.title + '] 영역을 아래 세특·창체 초안에서 보강하면 합격 가능성이 한층 높아집니다.';
+      } else if (score100 >= 50) {
+        badgeEl.textContent = 'B등급 · 세특 보완 필요';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-sky-300 text-slate-950 text-xs font-black';
+        textEl.textContent = '기본 활동은 갖추었으나 [' + lowest.title + '] 영역의 구체성이 부족할 수 있습니다. 교과 세특과 진로활동에서 탐구 과정과 성장 포인트를 집중 보완하세요.';
+      } else {
+        badgeEl.textContent = 'C등급 · 교과·논술 병행 권장';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-rose-400 text-slate-950 text-xs font-black';
+        textEl.textContent = '학생부종합전형 단독 지원보다 학생부교과전형·논술전형 병행을 권장하며, 남은 학기 세특에서 전공 관련 탐구 보고서를 최소 2건 이상 추가해야 합니다.';
+      }
+    }
+
+    // ==================== 2. 세특 입력란 & 초안 생성기 ====================
     var selectedCompetency = '학업역량';
     var savedDrafts = [];
 
@@ -441,9 +573,11 @@
       document.getElementById('draft-activity').value = g.activity;
       document.getElementById('draft-growth').value = g.growth;
       generateDraft();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 320, behavior: 'smooth' });
     }
 
+    renderRecordScoreGrid();
+    updateRecordDiagnosis();
     renderGuideCards();
   </script>
 </body>
